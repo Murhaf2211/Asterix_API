@@ -80,6 +80,7 @@ class CharacterServiceTest {
     @Test
     void updateCharacter_ShouldReturnUpdatedCharacter() {
         Character updatedAsterix = new Character("1", "Asterix", 36, "Krieger");
+        when(characterRepository.existsById("1")).thenReturn(true);
         when(characterRepository.save(updatedAsterix)).thenReturn(updatedAsterix);
 
         Character result = characterService.updateCharacter(updatedAsterix);
@@ -89,9 +90,54 @@ class CharacterServiceTest {
     }
 
     @Test
+    void updateCharacter_ShouldThrow_WhenCharacterDoesNotExist() {
+        Character unknown = new Character("missing", "Asterix", 36, "Krieger");
+        when(characterRepository.existsById("missing")).thenReturn(false);
+
+        assertThrows(java.util.NoSuchElementException.class,
+                () -> characterService.updateCharacter(unknown));
+        verify(characterRepository, never()).save(any(Character.class));
+    }
+
+    @Test
     void deleteCharacter_ShouldDeleteCharacter() {
+        when(characterRepository.existsById("1")).thenReturn(true);
+
         characterService.deleteCharacter("1");
 
         verify(characterRepository, times(1)).deleteById("1");
+    }
+
+    @Test
+    void deleteCharacter_ShouldThrow_WhenCharacterDoesNotExist() {
+        when(characterRepository.existsById("missing")).thenReturn(false);
+
+        assertThrows(java.util.NoSuchElementException.class,
+                () -> characterService.deleteCharacter("missing"));
+        verify(characterRepository, never()).deleteById(anyString());
+    }
+
+    @Test
+    void addCharacter_ShouldRejectBlankName() {
+        Character invalid = new Character(null, "  ", 35, "Krieger");
+
+        assertThrows(IllegalArgumentException.class, () -> characterService.addCharacter(invalid));
+        verify(characterRepository, never()).save(any(Character.class));
+    }
+
+    @Test
+    void addCharacter_ShouldRejectNegativeAge() {
+        Character invalid = new Character(null, "Asterix", -1, "Krieger");
+
+        assertThrows(IllegalArgumentException.class, () -> characterService.addCharacter(invalid));
+        verify(characterRepository, never()).save(any(Character.class));
+    }
+
+    @Test
+    void addCharacter_ShouldRejectBlankProfession() {
+        Character invalid = new Character(null, "Asterix", 35, "");
+
+        assertThrows(IllegalArgumentException.class, () -> characterService.addCharacter(invalid));
+        verify(characterRepository, never()).save(any(Character.class));
     }
 }

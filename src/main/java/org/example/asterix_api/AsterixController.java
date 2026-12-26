@@ -1,21 +1,25 @@
 package org.example.asterix_api;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import java.util.Map;
 
+/**
+ * Small API index. The character endpoints themselves live in
+ * {@link CharacterController} under /asterix/characters.
+ * (Previously this controller also mapped GET /asterix/characters,
+ * which clashed with CharacterController's identical mapping.)
+ */
 @RestController
 @RequestMapping("/asterix")
 public class AsterixController {
 
-    @Autowired
-    private CharacterRepository characterRepository;
-
-    @GetMapping("/characters")
-    public List<Character> getCharacters() {
-        return characterRepository.findAll();
+    @GetMapping
+    public Map<String, String> index() {
+        return Map.of(
+                "name", "Asterix API",
+                "characters", "/asterix/characters");
     }
 }
